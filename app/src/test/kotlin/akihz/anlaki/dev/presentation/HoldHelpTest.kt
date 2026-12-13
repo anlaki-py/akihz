@@ -42,26 +42,26 @@ class HoldHelpTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun versionHoldOpensOfflineNotesWithoutCountingAsADebugTap() {
+    fun versionClickOpensOfflineNotesAndHoldUnlocksDebugOptions() {
         val notes = runBlocking { BundledChangelog.load(RuntimeEnvironment.getApplication()) }
         // Asset loading has its own test. Keep IO scheduling out of the gesture assertion.
         mockkObject(BundledChangelog)
         try {
             coEvery { BundledChangelog.load(any()) } returns notes
-            var taps = 0
-            compose.setContent { AnlakiTheme(dynamicColor = false) { AboutSection { taps++ } } }
-            compose.onNodeWithText("akiHz").performTouchInput { longClick() }
+            var unlocks = 0
+            compose.setContent { AnlakiTheme(dynamicColor = false) { AboutSection { unlocks++ } } }
+            compose.onNodeWithText("akiHz").performClick()
             compose.onNodeWithText("What's new").assertIsDisplayed()
             compose.waitUntil(5_000) {
                 compose.onAllNodes(androidx.compose.ui.test.hasText("Full changelog")).fetchSemanticsNodes().isNotEmpty()
             }
-            assertEquals(0, taps)
+            assertEquals(0, unlocks)
             compose.onNodeWithText("Full changelog").performClick()
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("0.0.50 - 2026-10-26"))
             compose.onNodeWithText("0.0.50 - 2026-10-26").assertIsDisplayed()
             compose.onNodeWithText("Close").performClick()
-            compose.onNodeWithText("akiHz").performClick()
-            assertEquals(1, taps)
+            compose.onNodeWithText("akiHz").performTouchInput { longClick() }
+            assertEquals(1, unlocks)
         } finally {
             unmockkObject(BundledChangelog)
         }

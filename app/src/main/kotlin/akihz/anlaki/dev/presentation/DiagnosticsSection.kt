@@ -1,5 +1,10 @@
 package akihz.anlaki.dev.presentation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -12,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import akihz.anlaki.dev.data.OemSettingsStrategy
@@ -31,7 +37,17 @@ fun DiagnosticsSection() {
             icon = Icons.Default.BugReport,
             onClick = { showDebug = !showDebug }
         )
-        if (showDebug) {
+        AnimatedVisibility(
+            visible = showDebug,
+            enter = expandVertically(
+                animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                expandFrom = Alignment.Top
+            ) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+            exit = shrinkVertically(
+                animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                shrinkTowards = Alignment.Top
+            ) + fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec())
+        ) {
             formItem {
                 DebugInfo()
             }

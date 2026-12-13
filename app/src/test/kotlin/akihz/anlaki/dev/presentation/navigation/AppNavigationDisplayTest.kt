@@ -13,6 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextEquals
@@ -24,9 +26,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.width
 import akihz.anlaki.dev.presentation.BackgroundSection
+import akihz.anlaki.dev.presentation.DiagnosticsSection
+import akihz.anlaki.dev.presentation.components.AppTab
+import akihz.anlaki.dev.presentation.components.AppTabs
 import akihz.anlaki.dev.presentation.theme.AnlakiTheme
 import akihz.anlaki.dev.presentation.theme.ThemePreferencesScreen
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -161,6 +168,93 @@ class AppNavigationDisplayTest {
             assertEquals(AppDestination.Root, navigator.current)
             assertEquals(2, clicks)
         }
+    }
+
+    @Test
+    fun homeTabLeavesBackToSystemForLauncherPredictiveBack() {
+        val navigator = AppNavigator(AppDestination.Root)
+        compose.setContent {
+            AnlakiTheme(dynamicColor = false) {
+                val pagerState = rememberPagerState(
+                    initialPage = AppTab.Home.ordinal,
+                    pageCount = { AppTab.entries.size }
+                )
+                AppNavigationDisplay(navigator.backStack, onBack = { navigator.pop() }) {
+                    AppTabs(
+                        pagerState = pagerState,
+                        allowBackToHome = navigator.current == AppDestination.Root
+                    ) { tab ->
+                        Text(tab.label, Modifier.fillMaxSize().testTag(tab.name))
+                    }
+                }
+            }
+        }
+        compose.runOnIdle {
+            assertFalse(compose.activity.onBackPressedDispatcher.hasEnabledCallbacks())
+        }
+    }
+
+    @Test
+    fun settingsTabPredictiveBackPreviewsCancelsAndReturnsToHome() {
+        val navigator = AppNavigator(AppDestination.Root)
+        lateinit var currentPage: () -> Int
+        compose.setContent {
+            AnlakiTheme(dynamicColor = false) {
+                val pagerState = rememberPagerState(
+                    initialPage = AppTab.Settings.ordinal,
+                    pageCount = { AppTab.entries.size }
+                )
+                currentPage = { pagerState.currentPage }
+                AppNavigationDisplay(navigator.backStack, onBack = { navigator.pop() }) {
+                    AppTabs(
+                        pagerState = pagerState,
+                        allowBackToHome = navigator.current == AppDestination.Root
+                    ) { tab ->
+                        Text(tab.label, Modifier.fillMaxSize().testTag(tab.name))
+                    }
+                }
+            }
+        }
+        val dispatcher = compose.activity.onBackPressedDispatcher
+        compose.runOnIdle {
+            assertTrue(dispatcher.hasEnabledCallbacks())
+            assertEquals(AppTab.Settings.ordinal, currentPage())
+        }
+
+        // Cancel a partial swipe and confirm Settings stays active.
+        compose.runOnIdle { dispatcher.dispatchOnBackStarted(backEvent(0f)) }
+        compose.runOnIdle { dispatcher.dispatchOnBackProgressed(backEvent(0.4f)) }
+        compose.runOnIdle { dispatcher.dispatchOnBackCancelled() }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertEquals(AppTab.Settings.ordinal, currentPage())
+            assertTrue(dispatcher.hasEnabledCallbacks())
+        }
+
+        // Complete a predictive back swipe and confirm Home is selected and hands back to the system.
+        compose.runOnIdle { dispatcher.dispatchOnBackStarted(backEvent(0f)) }
+        compose.runOnIdle { dispatcher.dispatchOnBackProgressed(backEvent(0.6f)) }
+        compose.runOnIdle { dispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertEquals(AppTab.Home.ordinal, currentPage())
+            assertFalse(dispatcher.hasEnabledCallbacks())
+        }
+    }
+
+    @Test
+    fun diagnosticsSectionExpandsAndCollapsesDebugInfo() {
+        compose.setContent {
+            AnlakiTheme(dynamicColor = false) {
+                DiagnosticsSection()
+            }
+        }
+        compose.onNodeWithText("Show debug info").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Hide debug info").assertIsDisplayed()
+        compose.onNodeWithText("Read keys:").assertIsDisplayed()
+        compose.onNodeWithText("Hide debug info").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Show debug info").assertIsDisplayed()
     }
 
     private fun backEvent(progress: Float) = BackEventCompat(

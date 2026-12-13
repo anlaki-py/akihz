@@ -214,7 +214,11 @@ fun AkihzApp(
                         onCustomThemesChanged = onCustomThemesChanged,
                         onBack = onBack
                     )
-                    AppDestination.Root -> AppTabs(pagerState, glassSettings) { tab ->
+                    AppDestination.Root -> AppTabs(
+                        pagerState = pagerState,
+                        glassSettings = glassSettings,
+                        allowBackToHome = navigator.current == AppDestination.Root
+                    ) { tab ->
                         when (tab) {
                             AppTab.Home -> RefreshRateScreen(
                                 supportedRates = uiState.supportedRates,
