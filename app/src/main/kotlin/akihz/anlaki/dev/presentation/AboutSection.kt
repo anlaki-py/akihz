@@ -24,10 +24,13 @@ private const val DONATION_URL = "https://ko-fi.com/unluky"
 /**
  * Displays app version information and project links.
  *
- * @param onVersionClick invoked when the version row is tapped
+ * Tapping the version row opens the bundled release notes. Holding it
+ * unlocks the hidden debug options entry.
+ *
+ * @param onVersionLongClick invoked when the version row is held
  */
 @Composable
-fun AboutSection(onVersionClick: () -> Unit) {
+fun AboutSection(onVersionLongClick: () -> Unit = {}) {
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     val pm = context.packageManager
@@ -46,9 +49,9 @@ fun AboutSection(onVersionClick: () -> Unit) {
             title = "akiHz",
             description = "Version $versionName",
             icon = Icons.Default.Info,
-            onClick = onVersionClick,
-            onLongClick = { showChangelog = true },
-            onLongClickLabel = "Read what's new"
+            onClick = { showChangelog = true },
+            onLongClick = onVersionLongClick,
+            onLongClickLabel = "Unlock debug options"
         )
 
         PreferenceTemplate(

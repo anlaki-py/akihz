@@ -170,7 +170,7 @@ More projects by the developer are available at [anlaki.dev](https://anlaki.dev/
 
 ## Error reports
 
-Tap the version row six times to unlock Debug options, then open **Error logs**.
+Hold the version row to unlock Debug options, then open **Error logs**.
 Use **Copy debug report** to copy recent errors and theme events, or **Share all logs**
 to send every saved report in one text file.
 

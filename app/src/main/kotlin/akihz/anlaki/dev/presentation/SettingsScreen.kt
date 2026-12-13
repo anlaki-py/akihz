@@ -1,10 +1,6 @@
 package akihz.anlaki.dev.presentation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeveloperMode
@@ -26,7 +22,7 @@ import akihz.anlaki.dev.presentation.theme.ThemeSection
  * @param onOpenThemePreferences opens dynamic color and theme preferences
  * @param onOpenDebugSettings opens the hidden home-screen tuning page
  * @param debugOptionsUnlocked whether the persistent developer entry is visible
- * @param onDebugOptionsUnlocked persists the developer entry after six version taps
+ * @param onDebugOptionsUnlocked persists the developer entry when the version row is held
  * @param autoCheckRequest changes when an update notification opens this screen
  * @param keepAliveEnabled whether the keep-alive notification is enabled
  * @param onKeepAliveEnabledChanged invoked when the keep-alive toggle changes
@@ -48,7 +44,6 @@ fun SettingsScreen(
     onKeepAliveEnabledChanged: (Boolean) -> Unit = {},
     onOpenFpsMonitor: () -> Unit = {}
 ) {
-    var versionTapCount by remember { mutableIntStateOf(0) }
     PreferenceLayout(
         label = "Settings",
         modifier = modifier
@@ -69,13 +64,9 @@ fun SettingsScreen(
         )
         UpdatesSection(autoCheckRequest = autoCheckRequest)
         AboutSection(
-            onVersionClick = {
+            onVersionLongClick = {
                 if (!debugOptionsUnlocked) {
-                    versionTapCount++
-                    if (versionTapCount >= 6) {
-                        versionTapCount = 0
-                        onDebugOptionsUnlocked()
-                    }
+                    onDebugOptionsUnlocked()
                 }
             }
         )

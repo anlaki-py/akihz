@@ -7,6 +7,15 @@ Versions before `0.0.31` are reconstructed from the Git history.
 
 ## [Unreleased]
 
+## [0.0.56] - 2026-12-13
+
+### Changed
+
+- FPS monitoring reconnects automatically after losing its Shizuku connection.
+- Tap the version row once to open release notes; hold it to unlock Debug options.
+- Animated "Show debug info" in Diagnostics so it expands and collapses smoothly.
+- Predictive back from Settings previews and returns to Home, and predictive back from Home returns to your launcher.
+
 ## [0.0.55] - 2026-11-07
 
 ### Added
@@ -636,7 +645,8 @@ The changelog entry for version `0.0.38` was intentionally skipped.
 
 - Added the initial Android application, Shizuku integration, CI, and tests.
 
-[Unreleased]: https://github.com/anlaki-py/akihz/compare/v0.0.55...HEAD
+[Unreleased]: https://github.com/anlaki-py/akihz/compare/v0.0.56...HEAD
+[0.0.56]: https://github.com/anlaki-py/akihz/releases/tag/v0.0.56
 [0.0.55]: https://github.com/anlaki-py/akihz/releases/tag/v0.0.55
 [0.0.51]: https://github.com/anlaki-py/akihz/releases/tag/v0.0.51
 [0.0.33]: https://github.com/anlaki-py/akihz/releases/tag/v0.0.33
