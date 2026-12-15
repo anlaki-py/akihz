@@ -25,10 +25,16 @@
 
 ## Download
 
-Download the latest APK from the [akiHz website](https://akihz.anlaki.dev/)
-or [GitHub Releases](https://github.com/anlaki-py/akihz/releases/latest).
+The **only official sources** for downloading akiHz are this
+[GitHub repository (Releases)](https://github.com/anlaki-py/akihz/releases/latest)
+and the [akiHz website](https://akihz.anlaki.dev/). Builds from third-party app
+stores, mirrors, or re-uploads are unofficial and could be modified or unsafe.
+
 Most modern phones use the `arm64-v8a` APK; choose the `universal` APK if you
 are unsure which architecture your device uses.
+
+See [SECURITY.md](SECURITY.md) for APK verification and vulnerability reporting,
+and [PRIVACY.md](PRIVACY.md) for privacy details.
 
 ## Requirements
 
