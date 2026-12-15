@@ -144,6 +144,14 @@ See [CHANGELOG.md](CHANGELOG.md) for the complete release history.
 4. Open **Settings → FPS Monitor → Surface FPS Monitor** to start monitoring and customize the counter, graph, and surface. The **FPS Monitor** tile also starts and stops monitoring.
 5. Under **Settings → Background**, enable **Keep alive notification** if you want the refresh-rate controls kept ready. Use **Allow background running** to request a battery-optimization exemption.
 
+### Root access
+
+Rooted devices can use akiHz without Shizuku. Open **Settings > Access method**
+and choose **Root** or **Shizuku**, even when both are available. Approve the
+permission prompt to switch. If access is denied, the current method stays selected.
+The app saves your choice and reconnects the screen after switching.
+Root access must stay granted in your root manager.
+
 ## FAQ
 
 **Why does Shizuku need to be running?**  
@@ -211,11 +219,3 @@ To the fullest extent permitted by law, I accept no responsibility or liability
 for any damage, data loss, device problems, security issues, or other
 consequences resulting from installing, using, modifying, or relying on this
 app.
-
-### Root access
-
-Rooted devices can use akiHz without Shizuku. Open **Settings > Access method**
-and choose **Root** or **Shizuku**, even when both are available. Approve the
-permission prompt to switch. If access is denied, the current method stays selected.
-The app saves your choice and reconnects the screen after switching.
-Root access must stay granted in your root manager.
