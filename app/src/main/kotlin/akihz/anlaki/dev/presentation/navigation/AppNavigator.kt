@@ -6,7 +6,7 @@ import androidx.compose.runtime.saveable.Saver
 /** Pages sharing the app's predictive back stack. Home and Settings remain root tabs. */
 internal enum class AppDestination {
     Root, CustomKeys, FpsMonitor, ThemePreferences, ThemePalette, NavbarGlass,
-    DebugOptions, DebugHome, Performance, CrashLogs;
+    About, DebugOptions, DebugHome, Performance, CrashLogs;
 
     val parent: AppDestination?
         get() = when (this) {

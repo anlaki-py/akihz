@@ -44,8 +44,8 @@ class AppNavigatorTest {
     }
 
     @Test
-    fun `custom keys and FPS monitor both return to the root tabs`() {
-        listOf(AppDestination.CustomKeys, AppDestination.FpsMonitor).forEach { page ->
+    fun `custom keys, FPS monitor, and About all return to the root tabs`() {
+        listOf(AppDestination.CustomKeys, AppDestination.FpsMonitor, AppDestination.About).forEach { page ->
             val navigator = AppNavigator(page)
 
             navigator.pop()

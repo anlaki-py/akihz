@@ -22,7 +22,7 @@ import akihz.anlaki.dev.presentation.theme.ThemeSection
  * @param onOpenThemePreferences opens dynamic color and theme preferences
  * @param onOpenDebugSettings opens the hidden home-screen tuning page
  * @param debugOptionsUnlocked whether the persistent developer entry is visible
- * @param onDebugOptionsUnlocked persists the developer entry when the version row is held
+ * @param onOpenAbout opens the About page
  * @param autoCheckRequest changes when an update notification opens this screen
  * @param keepAliveEnabled whether the keep-alive notification is enabled
  * @param onKeepAliveEnabledChanged invoked when the keep-alive toggle changes
@@ -36,8 +36,8 @@ fun SettingsScreen(
     onThemeModeChanged: (AppThemeMode) -> Unit,
     onOpenThemePreferences: () -> Unit,
     debugOptionsUnlocked: Boolean,
-    onDebugOptionsUnlocked: () -> Unit,
     onOpenDebugSettings: () -> Unit,
+    onOpenAbout: () -> Unit = {},
     modifier: Modifier = Modifier,
     autoCheckRequest: Int = 0,
     keepAliveEnabled: Boolean = true,
@@ -63,13 +63,7 @@ fun SettingsScreen(
             onOpenCustomKeys = onOpenCustomKeys
         )
         UpdatesSection(autoCheckRequest = autoCheckRequest)
-        AboutSection(
-            onVersionLongClick = {
-                if (!debugOptionsUnlocked) {
-                    onDebugOptionsUnlocked()
-                }
-            }
-        )
+        AboutSection(onOpenAbout = onOpenAbout)
         DiagnosticsSection()
         if (debugOptionsUnlocked) {
             PreferenceGroup(heading = "Developer") {

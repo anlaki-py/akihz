@@ -155,25 +155,27 @@ private class PreferenceGroupScopeImpl : PreferenceGroupScope {
  * The rows sit inside a clipped column, which is what gives the first and last
  * row their outer corners without the group having to know its own row count.
  *
- * @param heading label describing the preference group
+ * @param heading optional label describing the preference group; omit to render a headless card group
  * @param modifier layout modifier supplied by the caller
  * @param content rows and form blocks displayed in the group
  */
 @Composable
 fun PreferenceGroup(
-    heading: String,
+    heading: String? = null,
     modifier: Modifier = Modifier,
     content: @Composable PreferenceGroupScope.() -> Unit
 ) {
     val scope = PreferenceGroupScopeImpl()
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = heading,
-            style = MaterialTheme.typography.titleSmallEmphasized,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp)
-        )
+        if (heading != null) {
+            Text(
+                text = heading,
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp)
+            )
+        }
 
         Column(
             modifier = Modifier

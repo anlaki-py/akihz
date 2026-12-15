@@ -21,6 +21,7 @@ Versions before `0.0.31` are reconstructed from the Git history.
 - Tap the version row once to open release notes; hold it to unlock Debug options.
 - Animated "Show debug info" in Diagnostics so it expands and collapses smoothly.
 - Predictive back from Settings previews and returns to Home, and predictive back from Home returns to your launcher.
+- Moved About into its own page with an interactive app icon, system details, and project links.
 
 ## [0.0.54] - 2026-11-02
 
