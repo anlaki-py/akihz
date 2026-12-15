@@ -105,8 +105,8 @@ Under **Settings → Updates**, choose Stable or Beta and check for updates manu
 or on a daily, three-day, or weekly schedule. The app can download an APK and
 verify its SHA-256 checksum before offering installation.
 
-Hold the version row in Settings to read release notes or browse the bundled
-changelog offline.
+Tap the Version row under **Settings → About** to read release notes or browse
+the bundled changelog offline.
 
 ## Supported devices
 
@@ -178,7 +178,8 @@ More projects by the developer are available at [anlaki.dev](https://anlaki.dev/
 
 ## Error reports
 
-Hold the version row to unlock Debug options, then open **Error logs**.
+Hold the Version row under **Settings → About** to unlock Debug options, then
+open **Error logs**.
 Use **Copy debug report** to copy recent errors and theme events, or **Share all logs**
 to send every saved report in one text file.
 
