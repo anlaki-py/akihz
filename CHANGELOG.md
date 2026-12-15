@@ -23,6 +23,7 @@ Versions before `0.0.31` are reconstructed from the Git history.
 - Predictive back from Settings previews and returns to Home, and predictive back from Home returns to your launcher.
 - Moved About into its own page with an interactive app icon, system details, and project links.
 - Updated all top bar back buttons to use the new rounded chevron style.
+- Updated Compose BOM to 2026.12.00 and switched Material 3 from 1.5.0-beta01 to stable 1.5.0.
 
 ## [0.0.54] - 2026-11-02
 

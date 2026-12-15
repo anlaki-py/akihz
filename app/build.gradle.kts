@@ -159,9 +159,7 @@ kapt {
 
 dependencies {
     implementation(platform(libs.compose.bom))
-    // The BOM still pins Material 3 1.4.0, where the expressive theme and motion
-    // scheme are internal. 1.5.0 exposes them without changing the rest of the BOM.
-    implementation("androidx.compose.material3:material3:1.5.0-beta01")
+    implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
