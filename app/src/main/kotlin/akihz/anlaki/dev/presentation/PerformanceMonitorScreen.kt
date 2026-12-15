@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,7 +50,6 @@ internal fun PerformanceMonitorScreen(
     PreferenceLayout(
         label = "Performance monitoring",
         modifier = modifier.fillMaxSize(),
-        navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
         navigationContentDescription = "Back to debug options",
         onNavigationClick = onBack
     ) {

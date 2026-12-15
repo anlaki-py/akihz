@@ -87,3 +87,4 @@ gen/
 todo.md
 
 opencode.json
+.ccode/

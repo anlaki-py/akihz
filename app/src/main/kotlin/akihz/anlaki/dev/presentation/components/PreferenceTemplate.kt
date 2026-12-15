@@ -12,6 +12,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
@@ -26,6 +27,9 @@ import androidx.compose.ui.unit.dp
  * @param modifier layout modifier supplied by the caller
  * @param description optional supporting text
  * @param icon optional leading icon
+ * @param iconContainerColor background tint for the circular icon badge
+ * @param iconContentColor tint applied to [icon] inside the badge
+ * @param showTrailingChevron whether clickable rows show a trailing chevron
  * @param checked switch state, or null when the row is an action
  * @param onCheckedChange invoked when a switch preference changes
  * @param onClick invoked when an action preference is selected
@@ -38,6 +42,9 @@ fun PreferenceGroupScope.PreferenceTemplate(
     modifier: Modifier = Modifier,
     description: String? = null,
     icon: ImageVector? = null,
+    iconContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    iconContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    showTrailingChevron: Boolean = true,
     checked: Boolean? = null,
     onCheckedChange: ((Boolean) -> Unit)? = null,
     onClick: (() -> Unit)? = null,
@@ -56,7 +63,7 @@ fun PreferenceGroupScope.PreferenceTemplate(
         headlineContent = { Text(title) },
         supportingContent = description?.let { text -> { Text(text) } },
         leadingContent = icon?.let { iconValue ->
-            { PreferenceIcon(iconValue) }
+            { PreferenceIcon(iconValue, iconContainerColor, iconContentColor) }
         },
         trailingContent = when {
             checked != null -> {
@@ -76,7 +83,7 @@ fun PreferenceGroupScope.PreferenceTemplate(
                     )
                 }
             }
-            onClick != null -> {
+            onClick != null && showTrailingChevron -> {
                 {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -91,12 +98,16 @@ fun PreferenceGroupScope.PreferenceTemplate(
 }
 
 @Composable
-private fun PreferenceIcon(icon: ImageVector) {
+private fun PreferenceIcon(
+    icon: ImageVector,
+    containerColor: Color,
+    contentColor: Color
+) {
     Surface(
         modifier = Modifier.size(40.dp),
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        color = containerColor,
+        contentColor = contentColor
     ) {
         Icon(
             imageVector = icon,

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
@@ -46,7 +45,6 @@ internal fun CrashLogScreen(
     PreferenceLayout(
         label = "Error logs",
         modifier = modifier.fillMaxSize(),
-        navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
         navigationContentDescription = "Back to debug options",
         onNavigationClick = onBack
     ) {

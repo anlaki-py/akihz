@@ -25,10 +25,16 @@
 
 ## Download
 
-Download the latest APK from the [akiHz website](https://akihz.anlaki.dev/)
-or [GitHub Releases](https://github.com/anlaki-py/akihz/releases/latest).
+The **only official sources** for downloading akiHz are this
+[GitHub repository (Releases)](https://github.com/anlaki-py/akihz/releases/latest)
+and the [akiHz website](https://akihz.anlaki.dev/). Builds from third-party app
+stores, mirrors, or re-uploads are unofficial and could be modified or unsafe.
+
 Most modern phones use the `arm64-v8a` APK; choose the `universal` APK if you
 are unsure which architecture your device uses.
+
+See [SECURITY.md](SECURITY.md) for APK verification and vulnerability reporting,
+and [PRIVACY.md](PRIVACY.md) for privacy details.
 
 ## Requirements
 
@@ -105,8 +111,8 @@ Under **Settings → Updates**, choose Stable or Beta and check for updates manu
 or on a daily, three-day, or weekly schedule. The app can download an APK and
 verify its SHA-256 checksum before offering installation.
 
-Hold the version row in Settings to read release notes or browse the bundled
-changelog offline.
+Tap the Version row under **Settings → About** to read release notes or browse
+the bundled changelog offline.
 
 ## Supported devices
 
@@ -144,6 +150,14 @@ See [CHANGELOG.md](CHANGELOG.md) for the complete release history.
 4. Open **Settings → FPS Monitor → Surface FPS Monitor** to start monitoring and customize the counter, graph, and surface. The **FPS Monitor** tile also starts and stops monitoring.
 5. Under **Settings → Background**, enable **Keep alive notification** if you want the refresh-rate controls kept ready. Use **Allow background running** to request a battery-optimization exemption.
 
+### Root access
+
+Rooted devices can use akiHz without Shizuku. Open **Settings > Access method**
+and choose **Root** or **Shizuku**, even when both are available. Approve the
+permission prompt to switch. If access is denied, the current method stays selected.
+The app saves your choice and reconnects the screen after switching.
+Root access must stay granted in your root manager.
+
 ## FAQ
 
 **Why does Shizuku need to be running?**  
@@ -170,7 +184,8 @@ More projects by the developer are available at [anlaki.dev](https://anlaki.dev/
 
 ## Error reports
 
-Hold the version row to unlock Debug options, then open **Error logs**.
+Hold the Version row under **Settings → About** to unlock Debug options, then
+open **Error logs**.
 Use **Copy debug report** to copy recent errors and theme events, or **Share all logs**
 to send every saved report in one text file.
 
@@ -211,11 +226,3 @@ To the fullest extent permitted by law, I accept no responsibility or liability
 for any damage, data loss, device problems, security issues, or other
 consequences resulting from installing, using, modifying, or relying on this
 app.
-
-### Root access
-
-Rooted devices can use akiHz without Shizuku. Open **Settings > Access method**
-and choose **Root** or **Shizuku**, even when both are available. Approve the
-permission prompt to switch. If access is denied, the current method stays selected.
-The app saves your choice and reconnects the screen after switching.
-Root access must stay granted in your root manager.

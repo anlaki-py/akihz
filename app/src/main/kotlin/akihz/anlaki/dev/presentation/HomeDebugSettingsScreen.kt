@@ -1,7 +1,6 @@
 package akihz.anlaki.dev.presentation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,7 +22,6 @@ internal fun HomeDebugSettingsScreen(
     PreferenceLayout(
         label = "Home screen",
         modifier = modifier,
-        navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
         navigationContentDescription = "Back to debug options",
         onNavigationClick = onBack
     ) {

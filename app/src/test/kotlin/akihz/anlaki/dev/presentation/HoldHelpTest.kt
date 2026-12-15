@@ -49,8 +49,12 @@ class HoldHelpTest {
         try {
             coEvery { BundledChangelog.load(any()) } returns notes
             var unlocks = 0
-            compose.setContent { AnlakiTheme(dynamicColor = false) { AboutSection { unlocks++ } } }
-            compose.onNodeWithText("akiHz").performClick()
+            compose.setContent {
+                AnlakiTheme(dynamicColor = false) {
+                    AboutScreen(onBack = {}, onVersionLongClick = { unlocks++ })
+                }
+            }
+            compose.onNodeWithText("Version").performClick()
             compose.onNodeWithText("What's new").assertIsDisplayed()
             compose.waitUntil(5_000) {
                 compose.onAllNodes(androidx.compose.ui.test.hasText("Full changelog")).fetchSemanticsNodes().isNotEmpty()
@@ -60,7 +64,7 @@ class HoldHelpTest {
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("0.0.50 - 2026-10-26"))
             compose.onNodeWithText("0.0.50 - 2026-10-26").assertIsDisplayed()
             compose.onNodeWithText("Close").performClick()
-            compose.onNodeWithText("akiHz").performTouchInput { longClick() }
+            compose.onNodeWithText("Version").performTouchInput { longClick() }
             assertEquals(1, unlocks)
         } finally {
             unmockkObject(BundledChangelog)

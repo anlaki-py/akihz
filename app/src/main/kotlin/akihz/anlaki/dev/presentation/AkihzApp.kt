@@ -195,6 +195,16 @@ fun AkihzApp(
                     AppDestination.Performance -> PerformanceMonitorScreen(onBack = onBack)
                     AppDestination.CrashLogs -> CrashLogScreen(onBack = onBack)
                     AppDestination.FpsMonitor -> FpsMonitorScreen(onBack = onBack)
+                    AppDestination.About -> AboutScreen(
+                        onBack = onBack,
+                        themedAppIcon = themedAppIcon,
+                        themeMode = themeMode,
+                        onVersionLongClick = {
+                            if (!debugOptionsUnlocked) {
+                                onDebugOptionsUnlocked()
+                            }
+                        }
+                    )
                     AppDestination.ThemePreferences -> ThemePreferencesScreen(
                         themedAppIcon = themedAppIcon,
                         onThemedAppIconChanged = onThemedAppIconChanged,
@@ -239,8 +249,8 @@ fun AkihzApp(
                                     navigator.open(AppDestination.ThemePreferences)
                                 },
                                 debugOptionsUnlocked = debugOptionsUnlocked,
-                                onDebugOptionsUnlocked = onDebugOptionsUnlocked,
                                 onOpenDebugSettings = { navigator.open(AppDestination.DebugOptions) },
+                                onOpenAbout = { navigator.open(AppDestination.About) },
                                 onOpenFpsMonitor = { navigator.open(AppDestination.FpsMonitor) },
                                 autoCheckRequest = openUpdatesRequest,
                                 keepAliveEnabled = keepAliveEnabled,
