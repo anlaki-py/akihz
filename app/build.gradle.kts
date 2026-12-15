@@ -35,6 +35,7 @@ val bundleChangelog = tasks.register<BundleChangelogTask>("bundleChangelog") {
 android {
     namespace = "akihz.anlaki.dev"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "akihz.anlaki.dev"
