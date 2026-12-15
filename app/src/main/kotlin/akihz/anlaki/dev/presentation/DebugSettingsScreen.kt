@@ -1,7 +1,6 @@
 package akihz.anlaki.dev.presentation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Speed
@@ -31,7 +30,6 @@ internal fun DebugSettingsScreen(
     PreferenceLayout(
         label = "Debug options",
         modifier = modifier,
-        navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
         navigationContentDescription = "Back to settings",
         onNavigationClick = onBack
     ) {

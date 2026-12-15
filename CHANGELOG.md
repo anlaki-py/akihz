@@ -22,6 +22,7 @@ Versions before `0.0.31` are reconstructed from the Git history.
 - Animated "Show debug info" in Diagnostics so it expands and collapses smoothly.
 - Predictive back from Settings previews and returns to Home, and predictive back from Home returns to your launcher.
 - Moved About into its own page with an interactive app icon, system details, and project links.
+- Updated all top bar back buttons to use the new rounded chevron style.
 
 ## [0.0.54] - 2026-11-02
 

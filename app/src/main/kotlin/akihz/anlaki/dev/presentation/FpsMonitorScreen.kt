@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -105,7 +103,6 @@ fun FpsMonitorScreen(
     PreferenceLayout(
         label = "FPS Monitor",
         modifier = modifier.fillMaxSize(),
-        navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
         navigationContentDescription = "Back",
         onNavigationClick = onBack
     ) {

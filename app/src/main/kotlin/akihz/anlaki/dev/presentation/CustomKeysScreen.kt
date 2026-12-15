@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
@@ -76,7 +75,6 @@ fun CustomKeysScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         PreferenceLayout(
             label = "Custom keys",
-            navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
             navigationContentDescription = "Back",
             onNavigationClick = onBack,
             modifier = Modifier.fillMaxSize()

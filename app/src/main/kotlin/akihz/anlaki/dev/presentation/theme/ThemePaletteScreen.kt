@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -62,7 +61,6 @@ fun ThemePaletteScreen(
     PreferenceLayout(
         label = "Color schemes",
         modifier = modifier,
-        navigationIcon = Icons.Default.ArrowBack,
         navigationContentDescription = "Back",
         onNavigationClick = onBack
     ) {

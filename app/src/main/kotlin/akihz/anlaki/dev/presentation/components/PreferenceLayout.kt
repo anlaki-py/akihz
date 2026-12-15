@@ -12,8 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -21,26 +22,53 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import akihz.anlaki.dev.presentation.theme.AkihzColors
+import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.ArrowLeft01
+
+/**
+ * Filled tonal back button shared by top app bars across the app.
+ *
+ * @param onClick navigates back to the previous page
+ * @param contentDescription accessibility label for the button
+ * @param modifier layout modifier supplied by the caller
+ */
+@Composable
+fun TopBarBackButton(
+    onClick: () -> Unit,
+    contentDescription: String? = "Back",
+    modifier: Modifier = Modifier
+) {
+    FilledTonalIconButton(
+        onClick = onClick,
+        modifier = modifier.padding(start = 4.dp),
+        shapes = IconButtonDefaults.shapes(),
+        colors = IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = AkihzColors.listItemColors.containerColor
+        )
+    ) {
+        Icon(
+            imageVector = HugeIcons.ArrowLeft01,
+            contentDescription = contentDescription
+        )
+    }
+}
 
 /**
  * Scaffold with a collapsing expressive top app bar and scrollable content.
  *
  * @param label screen title shown in the top app bar
  * @param modifier layout modifier supplied by the parent
- * @param navigationIcon optional icon displayed before the title
- * @param navigationContentDescription accessibility label for [navigationIcon]
- * @param onNavigationClick invoked when the navigation icon is selected
+ * @param navigationContentDescription accessibility label for the back button
+ * @param onNavigationClick invoked when the back button is selected; omit to hide the button
  * @param content preference groups to display
  */
 @Composable
 fun PreferenceLayout(
     label: String,
     modifier: Modifier = Modifier,
-    navigationIcon: ImageVector? = null,
     navigationContentDescription: String? = null,
     onNavigationClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
@@ -55,13 +83,11 @@ fun PreferenceLayout(
             LargeFlexibleTopAppBar(
                 title = { Text(label) },
                 navigationIcon = {
-                    if (navigationIcon != null && onNavigationClick != null) {
-                        IconButton(onClick = onNavigationClick) {
-                            Icon(
-                                imageVector = navigationIcon,
-                                contentDescription = navigationContentDescription
-                            )
-                        }
+                    if (onNavigationClick != null) {
+                        TopBarBackButton(
+                            onClick = onNavigationClick,
+                            contentDescription = navigationContentDescription ?: "Back"
+                        )
                     }
                 },
                 scrollBehavior = scrollBehavior,

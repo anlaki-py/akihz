@@ -23,9 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -68,11 +65,11 @@ import akihz.anlaki.dev.R
 import akihz.anlaki.dev.presentation.changelog.ChangelogDialog
 import akihz.anlaki.dev.presentation.components.PreferenceGroup
 import akihz.anlaki.dev.presentation.components.PreferenceTemplate
+import akihz.anlaki.dev.presentation.components.TopBarBackButton
 import akihz.anlaki.dev.presentation.theme.AkihzColors
 import akihz.anlaki.dev.presentation.theme.AppThemeMode
 import akihz.anlaki.dev.presentation.theme.LauncherIcon
 import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.ArrowLeft01
 import me.rerere.hugeicons.stroke.Code
 import me.rerere.hugeicons.stroke.Earth
 import me.rerere.hugeicons.stroke.File02
@@ -128,19 +125,7 @@ fun AboutScreen(
             TopAppBar(
                 title = { Text("About") },
                 navigationIcon = {
-                    FilledTonalIconButton(
-                        onClick = onBack,
-                        modifier = Modifier.padding(start = 4.dp),
-                        shapes = IconButtonDefaults.shapes(),
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = AkihzColors.listItemColors.containerColor
-                        )
-                    ) {
-                        Icon(
-                            imageVector = HugeIcons.ArrowLeft01,
-                            contentDescription = "Back"
-                        )
-                    }
+                    TopBarBackButton(onClick = onBack)
                 },
                 scrollBehavior = scrollBehavior,
                 colors = AkihzColors.topBarColors

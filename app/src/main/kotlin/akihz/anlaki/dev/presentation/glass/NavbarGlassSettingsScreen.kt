@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
@@ -73,7 +72,6 @@ internal fun NavbarGlassSettingsScreen(
         PreferenceLayout(
             label = "Liquid glass navbar",
             modifier = if (backdrop != null) Modifier.recordGlassBackdrop(backdrop, AkihzColors.pageContainer) else Modifier,
-            navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
             navigationContentDescription = "Back to theme settings",
             onNavigationClick = onBack
         ) {
