@@ -47,7 +47,7 @@ class MainViewModelConnectionTest {
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         mockkObject(ShizukuHelper, PreferencesHelper, CustomProfileManager)
-        every { CustomProfileManager.recoverInterruptedTest() } returns Unit
+        every { CustomProfileManager.recoverInterruptedTest() } returns Result.success(Unit)
         every { PreferencesHelper.lastRateFlow } returns MutableStateFlow(60f)
         every { PreferencesHelper.excludedTileRates } returns emptySet()
         every { ShizukuHelper.isUserServiceBound() } returns false
