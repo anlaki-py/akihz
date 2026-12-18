@@ -21,10 +21,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -60,6 +63,10 @@ fun RefreshRateScreen(
     currentRate: Float?,
     excludedTileRates: Set<Float>,
     isLoading: Boolean,
+    accessIssue: AccessIssue? = null,
+    onRetryAccess: () -> Unit = {},
+    onOpenShizuku: () -> Unit = {},
+    onUseRoot: () -> Unit = {},
     onRateSelected: (Float) -> Unit,
     onTileRateIncludedChanged: (Float, Boolean) -> Unit,
     debugSettings: HomeDebugSettings,
@@ -71,7 +78,16 @@ fun RefreshRateScreen(
     } else {
         supportedRates
     }
-    if (isLoading && displayedRates.isEmpty()) {
+    if (accessIssue != null && displayedRates.isEmpty()) {
+        HomeStateContainer(modifier, statusBarHeight) {
+            AccessIssueState(
+                issue = accessIssue,
+                onRetryAccess = onRetryAccess,
+                onOpenShizuku = onOpenShizuku,
+                onUseRoot = onUseRoot
+            )
+        }
+    } else if (isLoading && displayedRates.isEmpty()) {
         HomeStateContainer(modifier, statusBarHeight) {
             LoadingState()
         }
@@ -212,6 +228,96 @@ private fun LoadingState() {
         LoadingIndicator()
     }
 }
+
+@Composable
+private fun AccessIssueState(
+    issue: AccessIssue,
+    onRetryAccess: () -> Unit,
+    onOpenShizuku: () -> Unit,
+    onUseRoot: () -> Unit
+) {
+    val (title, description, primaryLabel, primaryAction) = when (issue) {
+        AccessIssue.ShizukuNotInstalled -> Quad(
+            "Shizuku is not installed",
+            "Install Shizuku to change refresh rates without root, or use root access on a rooted device.",
+            "Get Shizuku",
+            onOpenShizuku
+        )
+        AccessIssue.ShizukuNotRunning -> Quad(
+            "Shizuku is not running",
+            "Open Shizuku and start the service, then return here and tap Check again. You can also use root access.",
+            "Open Shizuku",
+            onOpenShizuku
+        )
+        AccessIssue.PermissionDenied -> Quad(
+            "Shizuku permission denied",
+            "akiHz needs Shizuku permission to change your display refresh rate.",
+            "Grant permission",
+            onRetryAccess
+        )
+        is AccessIssue.ServiceError -> Quad(
+            "Could not connect to Shizuku",
+            issue.message,
+            "Try again",
+            onRetryAccess
+        )
+    }
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Warning,
+                contentDescription = null,
+                modifier = Modifier.size(48.dp),
+                tint = MaterialTheme.colorScheme.error
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Button(
+                onClick = primaryAction,
+                modifier = Modifier.fillMaxWidth(0.75f)
+            ) {
+                Text(primaryLabel)
+            }
+            if (issue == AccessIssue.ShizukuNotInstalled || issue == AccessIssue.ShizukuNotRunning) {
+                FilledTonalButton(
+                    onClick = onRetryAccess,
+                    modifier = Modifier.fillMaxWidth(0.75f)
+                ) {
+                    Text("Check again")
+                }
+                OutlinedButton(
+                    onClick = onUseRoot,
+                    modifier = Modifier.fillMaxWidth(0.75f)
+                ) {
+                    Text("Use root instead")
+                }
+            }
+        }
+    }
+}
+
+private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
 @Composable
 private fun EmptyState() {

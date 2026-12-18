@@ -177,4 +177,23 @@ class MainViewModelConnectionTest {
         verify(atLeast = 1) { ShizukuHelper.releaseUserService(any()) }
         coVerify(exactly = 0) { repository.setRate(any()) }
     }
+
+    @Test
+    fun `access issue stops loading and clears when connecting or bound`() = runTest(dispatcher) {
+        viewModel.onAccessIssue(AccessIssue.ShizukuNotInstalled)
+        assertFalse(viewModel.uiState.value.isLoading)
+        assertFalse(viewModel.uiState.value.isServiceBound)
+        assertEquals(AccessIssue.ShizukuNotInstalled, viewModel.uiState.value.accessIssue)
+
+        viewModel.onAccessConnecting()
+        assertTrue(viewModel.uiState.value.isLoading)
+        assertEquals(null, viewModel.uiState.value.accessIssue)
+
+        viewModel.onAccessIssue(AccessIssue.ShizukuNotRunning)
+        viewModel.onShizukuBound()
+        runCurrent()
+        assertFalse(viewModel.uiState.value.isLoading)
+        assertTrue(viewModel.uiState.value.isServiceBound)
+        assertEquals(null, viewModel.uiState.value.accessIssue)
+    }
 }

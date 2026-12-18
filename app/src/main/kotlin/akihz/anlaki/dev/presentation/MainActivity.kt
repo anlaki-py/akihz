@@ -5,8 +5,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.content.Intent
@@ -56,6 +58,8 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_OPEN_FPS_MONITOR = "akihz.extra.OPEN_FPS_MONITOR"
         private const val REQUEST_CODE_SHIZUKU = 1001
         private const val SHIZUKU_OWNER = "main_activity"
+        private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
+        private const val SHIZUKU_DOWNLOAD_URL = "https://shizuku.rikka.app/download/"
     }
 
     private val viewModel: MainViewModel by viewModels()
@@ -82,7 +86,10 @@ class MainActivity : ComponentActivity() {
         if (ShizukuHelper.isUserServiceBound()) return@OnBinderDeadListener
         isServiceBound = false
         if (hasAcceptedWelcomeNotice) {
-            showError("Shizuku service died. Please restart Shizuku.")
+            viewModel.onAccessIssue(
+                if (isShizukuInstalled()) AccessIssue.ShizukuNotRunning else AccessIssue.ShizukuNotInstalled
+            )
+            showError("Shizuku service stopped. Start Shizuku and try again.")
         }
     }
 
@@ -90,7 +97,7 @@ class MainActivity : ComponentActivity() {
         if (requestCode == REQUEST_CODE_SHIZUKU && grantResult == PackageManager.PERMISSION_GRANTED) {
             bindUserServiceAndLoad()
         } else if (requestCode == REQUEST_CODE_SHIZUKU) {
-            showError("Shizuku permission denied.")
+            viewModel.onAccessIssue(AccessIssue.PermissionDenied)
         }
     }
 
@@ -231,6 +238,9 @@ class MainActivity : ComponentActivity() {
                     openDebugRequest = debugRequest,
                     openFpsMonitorRequest = fpsMonitorRequest,
                     debugPage = pendingDebugPage,
+                    onRetryAccess = { checkShizukuPermission() },
+                    onOpenShizuku = { openOrDownloadShizuku() },
+                    onUseRoot = { requestRootAccess() },
                     onErrorDismissed = { viewModel.onErrorDismissed() }
                 )
                 appDialog?.let { dialog ->
@@ -310,13 +320,20 @@ class MainActivity : ComponentActivity() {
 
     private fun checkShizukuPermission() {
         if (!ShizukuHelper.isBinderReady()) {
-            showShizukuNotInstalledDialog()
+            isServiceBound = false
+            val issue = if (isShizukuInstalled()) {
+                AccessIssue.ShizukuNotRunning
+            } else {
+                AccessIssue.ShizukuNotInstalled
+            }
+            viewModel.onAccessIssue(issue)
             return
         }
 
         if (ShizukuHelper.hasPermission()) {
             bindUserServiceAndLoad()
         } else {
+            viewModel.onAccessIssue(AccessIssue.PermissionDenied)
             ShizukuHelper.requestPermission(REQUEST_CODE_SHIZUKU)
         }
     }
@@ -324,6 +341,7 @@ class MainActivity : ComponentActivity() {
     private fun bindUserServiceAndLoad() {
         if (isServiceBound && ShizukuHelper.isUserServiceBound()) return
 
+        viewModel.onAccessConnecting()
         ShizukuHelper.acquireUserService(
             owner = SHIZUKU_OWNER,
             onConnected = {
@@ -331,24 +349,51 @@ class MainActivity : ComponentActivity() {
                 viewModel.onShizukuBound()
             },
             onFailed = { _, message ->
+                isServiceBound = false
+                viewModel.onAccessIssue(AccessIssue.ServiceError(message))
                 showError(message)
             }
         )
     }
 
-    private fun showShizukuNotInstalledDialog() {
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Privileged access")
-            .setMessage("Start Shizuku and return to the app, or grant root access on a rooted device.")
-            .setPositiveButton("Use root") { _, _ ->
-                lifecycleScope.launch {
-                    val granted = withContext(Dispatchers.IO) { ShizukuHelper.requestRoot() }
-                    if (granted) bindUserServiceAndLoad()
-                    else showError("Root access was denied or unavailable. Start Shizuku or try again.")
+    private fun isShizukuInstalled(): Boolean {
+        return try {
+            packageManager.getPackageInfo(SHIZUKU_PACKAGE, 0)
+            true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        }
+    }
+
+    private fun openOrDownloadShizuku() {
+        val launchIntent = packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
+        if (launchIntent != null) {
+            startActivity(launchIntent)
+            return
+        }
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SHIZUKU_DOWNLOAD_URL)))
+        } catch (_: ActivityNotFoundException) {
+            showError("No browser app found to open $SHIZUKU_DOWNLOAD_URL")
+        }
+    }
+
+    private fun requestRootAccess() {
+        viewModel.onAccessConnecting()
+        lifecycleScope.launch {
+            val granted = withContext(Dispatchers.IO) { ShizukuHelper.requestRoot() }
+            if (granted) {
+                bindUserServiceAndLoad()
+            } else {
+                val issue = if (isShizukuInstalled()) {
+                    AccessIssue.ShizukuNotRunning
+                } else {
+                    AccessIssue.ShizukuNotInstalled
                 }
+                viewModel.onAccessIssue(issue)
+                showError("Root access was denied or unavailable. Start Shizuku or try again.")
             }
-            .setNegativeButton("Close", null)
-            .show()
+        }
     }
 
     private fun showError(message: String) {
