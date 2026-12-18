@@ -7,6 +7,12 @@ Versions before `0.0.31` are reconstructed from the Git history.
 
 ## [Unreleased]
 
+## [0.0.58] - 2026-12-18
+
+### Fixed
+
+- Fixed an infinite loading screen on startup when Shizuku is not installed, not running, or denied permission. The home screen now shows the exact Shizuku status with direct buttons to get or open Shizuku, check again, or use root.
+
 ## [0.0.57] - 2026-12-15
 
 ### Added

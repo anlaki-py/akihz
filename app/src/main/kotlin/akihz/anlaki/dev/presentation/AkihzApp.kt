@@ -97,6 +97,9 @@ fun AkihzApp(
     openDebugRequest: Int = 0,
     openFpsMonitorRequest: Int = 0,
     debugPage: String? = null,
+    onRetryAccess: () -> Unit = {},
+    onOpenShizuku: () -> Unit = {},
+    onUseRoot: () -> Unit = {},
     onErrorDismissed: () -> Unit = {}
 ) {
     var glassSettings by remember { mutableStateOf(PreferencesHelper.navbarGlassSettings) }
@@ -235,6 +238,10 @@ fun AkihzApp(
                                 currentRate = uiState.currentRate,
                                 excludedTileRates = uiState.excludedTileRates,
                                 isLoading = uiState.isLoading,
+                                accessIssue = uiState.accessIssue,
+                                onRetryAccess = onRetryAccess,
+                                onOpenShizuku = onOpenShizuku,
+                                onUseRoot = onUseRoot,
                                 debugSettings = homeDebugSettings,
                                 onRateSelected = onRateSelected,
                                 onTileRateIncludedChanged = onTileRateIncludedChanged,

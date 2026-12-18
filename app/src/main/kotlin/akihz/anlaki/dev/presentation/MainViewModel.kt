@@ -23,12 +23,20 @@ import akihz.anlaki.dev.utils.Result
 import javax.inject.Inject
 import kotlin.coroutines.resume
 
+sealed interface AccessIssue {
+    data object ShizukuNotInstalled : AccessIssue
+    data object ShizukuNotRunning : AccessIssue
+    data object PermissionDenied : AccessIssue
+    data class ServiceError(val message: String) : AccessIssue
+}
+
 data class MainUiState(
     val supportedRates: List<Float> = emptyList(),
     val currentRate: Float? = null,
     val excludedTileRates: Set<Float> = emptySet(),
     val isShizukuReady: Boolean = false,
     val isServiceBound: Boolean = false,
+    val accessIssue: AccessIssue? = null,
     val error: String? = null,
     val isLoading: Boolean = true
 )
@@ -60,12 +68,33 @@ class MainViewModel @Inject constructor(
 
     /** Marks Shizuku as bound and loads rates. */
     fun onShizukuBound() {
-        _uiState.update { it.copy(isServiceBound = true, isLoading = true) }
+        _uiState.update { it.copy(isServiceBound = true, accessIssue = null, isLoading = true) }
         viewModelScope.launch(Dispatchers.IO) {
             CustomProfileManager.recoverInterruptedTest()
         }
         loadSupportedRates()
         loadCurrentRate()
+    }
+
+    /** Records an access issue and stops the initial loading state. */
+    fun onAccessIssue(issue: AccessIssue) {
+        _uiState.update {
+            it.copy(
+                isServiceBound = false,
+                accessIssue = issue,
+                isLoading = false
+            )
+        }
+    }
+
+    /** Marks access checks as in progress while waiting for Shizuku or root. */
+    fun onAccessConnecting() {
+        _uiState.update {
+            it.copy(
+                accessIssue = null,
+                isLoading = true
+            )
+        }
     }
 
     /**
