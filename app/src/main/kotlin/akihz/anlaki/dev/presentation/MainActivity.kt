@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
     private var isServiceBound = false
     private var hasAcceptedWelcomeNotice = false
+    private var hasAutoPromptedPermission = false
     private val dialogState = MutableStateFlow<AppDialog?>(null)
     private val openUpdatesRequest = MutableStateFlow(0)
     private val openDebugRequest = MutableStateFlow(0)
@@ -78,7 +79,7 @@ class MainActivity : ComponentActivity() {
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         if (hasAcceptedWelcomeNotice) {
-            checkShizukuPermission()
+            checkShizukuPermission(requestPermissionIfNeeded = !hasAutoPromptedPermission)
         }
     }
 
@@ -95,8 +96,10 @@ class MainActivity : ComponentActivity() {
 
     private val permissionResultListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
         if (requestCode == REQUEST_CODE_SHIZUKU && grantResult == PackageManager.PERMISSION_GRANTED) {
+            hasAutoPromptedPermission = false
             bindUserServiceAndLoad()
         } else if (requestCode == REQUEST_CODE_SHIZUKU) {
+            hasAutoPromptedPermission = true
             viewModel.onAccessIssue(AccessIssue.PermissionDenied)
         }
     }
@@ -238,7 +241,7 @@ class MainActivity : ComponentActivity() {
                     openDebugRequest = debugRequest,
                     openFpsMonitorRequest = fpsMonitorRequest,
                     debugPage = pendingDebugPage,
-                    onRetryAccess = { checkShizukuPermission() },
+                    onRetryAccess = { checkShizukuPermission(requestPermissionIfNeeded = true) },
                     onOpenShizuku = { openOrDownloadShizuku() },
                     onUseRoot = { requestRootAccess() },
                     onErrorDismissed = { viewModel.onErrorDismissed() }
@@ -270,7 +273,7 @@ class MainActivity : ComponentActivity() {
                                         "The tile still works, but it may start slower."
                                 )
                             }
-                            checkShizukuPermission()
+                            checkShizukuPermission(requestPermissionIfNeeded = true)
                         }
                     )
                 }
@@ -295,7 +298,7 @@ class MainActivity : ComponentActivity() {
         Shizuku.addBinderDeadListener(binderDeadListener)
         Shizuku.addRequestPermissionResultListener(permissionResultListener)
         if (hasAcceptedWelcomeNotice) {
-            checkShizukuPermission()
+            checkShizukuPermission(requestPermissionIfNeeded = !hasAutoPromptedPermission)
         }
         // Another app may have changed the rate while this screen was away.
         viewModel.loadCurrentRate()
@@ -318,7 +321,7 @@ class MainActivity : ComponentActivity() {
         ShizukuHelper.releaseUserService(SHIZUKU_OWNER)
     }
 
-    private fun checkShizukuPermission() {
+    private fun checkShizukuPermission(requestPermissionIfNeeded: Boolean = false) {
         if (!ShizukuHelper.isBinderReady()) {
             isServiceBound = false
             val issue = if (isShizukuInstalled()) {
@@ -331,10 +334,14 @@ class MainActivity : ComponentActivity() {
         }
 
         if (ShizukuHelper.hasPermission()) {
+            hasAutoPromptedPermission = false
             bindUserServiceAndLoad()
         } else {
             viewModel.onAccessIssue(AccessIssue.PermissionDenied)
-            ShizukuHelper.requestPermission(REQUEST_CODE_SHIZUKU)
+            if (requestPermissionIfNeeded) {
+                hasAutoPromptedPermission = true
+                ShizukuHelper.requestPermission(REQUEST_CODE_SHIZUKU)
+            }
         }
     }
 
