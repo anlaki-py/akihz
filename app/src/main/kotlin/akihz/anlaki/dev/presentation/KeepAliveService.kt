@@ -84,11 +84,10 @@ class KeepAliveService : Service() {
                 // Fallback to raw SharedPreferences if PreferencesHelper is not yet fully initialized
                 try {
                     val prefs = context.getSharedPreferences("akihz_prefs", Context.MODE_PRIVATE)
-                    // If key missing -> default true per spec
-                    if (!prefs.contains("keep_alive_enabled")) true else prefs.getBoolean("keep_alive_enabled", true)
+                    prefs.getBoolean("keep_alive_enabled", false)
                 } catch (error: Exception) {
                     Timber.e(error, "Could not read keep-alive fallback preference")
-                    true
+                    false
                 }
             }
         }

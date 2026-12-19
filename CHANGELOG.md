@@ -7,6 +7,11 @@ Versions before `0.0.31` are reconstructed from the Git history.
 
 ## [Unreleased]
 
+### Changed
+
+- Ask for notification permission only when enabling Keep alive notification, FPS Monitor, or automatic update checks instead of on first launch.
+- Disable Keep alive notification by default on fresh installs.
+
 ## [0.0.58] - 2026-12-18
 
 ### Fixed
