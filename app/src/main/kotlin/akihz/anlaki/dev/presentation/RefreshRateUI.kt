@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import akihz.anlaki.dev.BuildConfig
 import akihz.anlaki.dev.data.HomeDebugSettings
 import akihz.anlaki.dev.domain.TileRateSelection
 import akihz.anlaki.dev.presentation.components.HomeGroupOuterCornerRadius
@@ -209,14 +210,26 @@ private fun HomeStateContainer(
 
 @Composable
 private fun HomeTitle() {
-    Text(
-        text = "akiHz",
-        style = MaterialTheme.typography.displayMediumEmphasized,
-        fontWeight = if (LocalCuteDinoEnabled.current) FontWeight.Normal else null,
-        color = MaterialTheme.colorScheme.onBackground,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth()
-    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.Bottom
+    ) {
+        Text(
+            text = "akiHz",
+            style = MaterialTheme.typography.displayMediumEmphasized,
+            fontWeight = if (LocalCuteDinoEnabled.current) FontWeight.Normal else null,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.alignByBaseline()
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = "v${BuildConfig.VERSION_NAME}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.alignByBaseline()
+        )
+    }
 }
 
 @Composable

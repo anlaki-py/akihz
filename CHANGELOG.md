@@ -7,6 +7,10 @@ Versions before `0.0.31` are reconstructed from the Git history.
 
 ## [Unreleased]
 
+### Added
+
+- Show the app version next to the akiHz title on the Home screen.
+
 ### Changed
 
 - Ask for notification permission only when enabling Keep alive notification, FPS Monitor, or automatic update checks instead of on first launch.
