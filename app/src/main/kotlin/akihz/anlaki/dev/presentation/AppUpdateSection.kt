@@ -2,12 +2,7 @@ package akihz.anlaki.dev.presentation
 
 import timber.log.Timber
 
-import android.Manifest
 import android.app.DownloadManager
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -23,18 +18,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
 import akihz.anlaki.dev.data.AppUpdateDownloader
 import akihz.anlaki.dev.data.GitHubUpdateRepository
+import akihz.anlaki.dev.data.PendingUpdateDownload
+import akihz.anlaki.dev.data.PreferencesHelper
 import akihz.anlaki.dev.data.UpdateDownloadStore
 import akihz.anlaki.dev.domain.update.AppUpdate
 import akihz.anlaki.dev.domain.update.UpdateAvailability
 import akihz.anlaki.dev.domain.update.resolveUpdateAvailability
 import akihz.anlaki.dev.presentation.components.PreferenceGroupScope
 import akihz.anlaki.dev.presentation.components.PreferenceTemplate
-import akihz.anlaki.dev.data.PreferencesHelper
-import akihz.anlaki.dev.presentation.notifications.UpdateNotification
 import akihz.anlaki.dev.presentation.notifications.UpdateAvailableNotification
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -51,39 +46,33 @@ fun PreferenceGroupScope.AppUpdateSection(currentVersionCode: Long, autoCheckReq
     val repository = remember { GitHubUpdateRepository() }
     val downloader = remember { AppUpdateDownloader(context) }
     val downloadStore = remember { UpdateDownloadStore(context) }
-    val restoredDownload = remember { downloadStore.load() }
     val scope = rememberCoroutineScope()
     var channel by remember { mutableStateOf(PreferencesHelper.updateChannel) }
     var showChannels by remember { mutableStateOf(false) }
     var availableUpdate by remember { mutableStateOf<AppUpdate?>(null) }
-    var downloadingUpdate by remember {
-        mutableStateOf(restoredDownload?.update)
-    }
-    var pendingDownloadRequest by remember { mutableStateOf<AppUpdate?>(null) }
+    var pendingDownload by remember { mutableStateOf(downloadStore.load()) }
+    var readyDownloadId by remember { mutableLongStateOf(-1L) }
     var message by remember { mutableStateOf<String?>(null) }
     var statusText by remember {
         mutableStateOf(
-            restoredDownload?.let { "Restoring update download…" }
+            pendingDownload?.let { "Restoring update download…" }
                 ?: PreferencesHelper.latestAvailableVersionName
                     .takeIf { PreferencesHelper.latestAvailableVersionCode > currentVersionCode }
                     ?.let { "Version $it is available" }
         )
     }
-    var downloadId by remember {
-        mutableLongStateOf(restoredDownload?.downloadId ?: -1L)
-    }
+    val downloadInProgress = pendingDownload?.let { it.downloadId != readyDownloadId } == true
 
     /**
      * Starts a system download for the given update.
      * @param update release to download
      */
     fun enqueueUpdate(update: AppUpdate) {
+        if (downloadInProgress) return
         runCatching { downloader.enqueue(update) }
             .onSuccess {
-                downloadingUpdate = update
-                downloadId = it
+                pendingDownload = PendingUpdateDownload(it, update)
                 availableUpdate = null
-                pendingDownloadRequest = null
                 statusText = "Starting download…"
                 UpdateAvailableNotification.cancel(context)
             }
@@ -92,18 +81,6 @@ fun PreferenceGroupScope.AppUpdateSection(currentVersionCode: Long, autoCheckReq
                 statusText = "Download failed"
                 message = it.message ?: "Unable to start the download"
             }
-    }
-
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        val update = pendingDownloadRequest
-        if (granted && update != null) {
-            enqueueUpdate(update)
-        } else {
-            pendingDownloadRequest = null
-            message = "Notification permission is required to alert you when the update is ready."
-        }
     }
 
     /** Checks the repo for the latest release on the current channel. */
@@ -141,7 +118,7 @@ fun PreferenceGroupScope.AppUpdateSection(currentVersionCode: Long, autoCheckReq
                     }
                 }
                 .onFailure {
-                    if (it is kotlinx.coroutines.CancellationException) throw it
+                    if (it is CancellationException) throw it
                     Timber.e(it, "Update check failed")
                     statusText = "Update check failed"
                     message = it.message ?: "Unable to check for updates"
@@ -150,7 +127,7 @@ fun PreferenceGroupScope.AppUpdateSection(currentVersionCode: Long, autoCheckReq
     }
 
     LaunchedEffect(autoCheckRequest) {
-        if (autoCheckRequest > 0) checkForUpdate()
+        if (autoCheckRequest > 0 && !downloadInProgress) checkForUpdate()
     }
 
     AutomaticUpdateCheckPreference()
@@ -164,25 +141,31 @@ fun PreferenceGroupScope.AppUpdateSection(currentVersionCode: Long, autoCheckReq
         title = "Check for updates",
         description = statusText,
         icon = Icons.Default.SystemUpdate,
-        onClick = ::checkForUpdate
+        onClick = if (downloadInProgress) null else ::checkForUpdate
     )
 
+    pendingDownload?.takeIf { it.downloadId == readyDownloadId }?.let { ready ->
+        PreferenceTemplate(
+            title = "Install update",
+            description = "akiHz ${ready.update.versionName}",
+            icon = Icons.Default.SystemUpdate,
+            onClick = { context.startActivity(UpdateInstallActivity.createIntent(context, ready.downloadId)) }
+        )
+    }
+
     UpdateDownloadMonitor(
-        downloadId = downloadId,
-        update = downloadingUpdate,
+        pendingDownload = pendingDownload,
         downloader = downloader,
         onProgress = { statusText = "Downloading… $it%" },
-        onReady = {
-            statusText = "Download complete; tap the notification to install"
-            downloadingUpdate?.let {
-                UpdateNotification.showReady(context, downloadId, it.versionName)
-            }
+        onReady = { downloadId ->
+            readyDownloadId = downloadId
+            statusText = null
         },
         onError = {
             downloadStore.clear()
             statusText = "Download failed"
             message = it
-            downloadId = -1L
+            pendingDownload = null
         }
     )
 
@@ -204,21 +187,7 @@ fun PreferenceGroupScope.AppUpdateSection(currentVersionCode: Long, autoCheckReq
             title = { Text("Update available") },
             text = { Text("Download and install akiHz ${update.versionName}?") },
             confirmButton = {
-                TextButton(onClick = {
-                    val permissionGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                        ContextCompat.checkSelfPermission(
-                            context,
-                            Manifest.permission.POST_NOTIFICATIONS
-                        ) == PackageManager.PERMISSION_GRANTED
-                    if (permissionGranted) {
-                        enqueueUpdate(update)
-                    } else {
-                        pendingDownloadRequest = update
-                        notificationPermissionLauncher.launch(
-                            Manifest.permission.POST_NOTIFICATIONS
-                        )
-                    }
-                }) { Text("Download") }
+                TextButton(onClick = { enqueueUpdate(update) }) { Text("Download") }
             },
             dismissButton = {
                 TextButton(onClick = { availableUpdate = null }) { Text("Not now") }
@@ -239,21 +208,20 @@ fun PreferenceGroupScope.AppUpdateSection(currentVersionCode: Long, autoCheckReq
 
 @Composable
 private fun UpdateDownloadMonitor(
-    downloadId: Long,
-    update: AppUpdate?,
+    pendingDownload: PendingUpdateDownload?,
     downloader: AppUpdateDownloader,
     onProgress: (Int) -> Unit,
-    onReady: () -> Unit,
+    onReady: (Long) -> Unit,
     onError: (String) -> Unit
 ) {
-    LaunchedEffect(downloadId) {
-        if (downloadId < 0 || update == null) return@LaunchedEffect
+    LaunchedEffect(pendingDownload) {
+        val (downloadId, update) = pendingDownload ?: return@LaunchedEffect
         while (true) {
             val status = downloader.status(downloadId)
                 ?: return@LaunchedEffect onError("The system download was removed")
             when (status.state) {
                 DownloadManager.STATUS_SUCCESSFUL -> {
-                    if (downloader.verify(downloadId, update.sha256)) onReady()
+                    if (downloader.verify(downloadId, update.sha256)) onReady(downloadId)
                     else onError("The downloaded APK failed its security check")
                     return@LaunchedEffect
                 }

@@ -16,6 +16,12 @@ Versions before `0.0.31` are reconstructed from the Git history.
 - Ask for notification permission only when enabling Keep alive notification, FPS Monitor, or automatic update checks instead of on first launch.
 - Disable Keep alive notification by default on fresh installs.
 
+### Fixed
+
+- Resume updates after granting install permission.
+- Download and install updates from Settings with notifications off.
+- Find the latest stable update even after many beta releases.
+
 ## [0.0.58] - 2026-12-18
 
 ### Fixed

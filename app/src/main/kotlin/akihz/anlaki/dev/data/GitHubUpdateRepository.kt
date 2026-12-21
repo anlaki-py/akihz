@@ -13,7 +13,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-private const val RELEASES_API = "https://api.github.com/repos/anlaki-py/akihz/releases?per_page=20"
+private const val RELEASES_API = "https://api.github.com/repos/anlaki-py/akihz/releases"
 private const val METADATA_FILE = "release-metadata.json"
 private const val PACKAGE_NAME = "akihz.anlaki.dev"
 
@@ -22,7 +22,12 @@ internal class UpdateHttpException(val statusCode: Int) :
     IOException("Update server returned HTTP $statusCode")
 
 /** Resolves published GitHub releases into an APK suitable for this device. */
-class GitHubUpdateRepository {
+class GitHubUpdateRepository internal constructor(
+    private val request: (String) -> String,
+    private val supportedAbis: List<String>
+) {
+    /** Creates a repository backed by GitHub for the current Android device. */
+    constructor() : this(::requestReleaseData, Build.SUPPORTED_ABIS.toList())
 
     /**
      * Finds the newest release permitted by [channel].
@@ -31,13 +36,13 @@ class GitHubUpdateRepository {
      * on an older beta after its stable successor is published.
      */
     suspend fun findLatest(channel: UpdateChannel): AppUpdate = withContext(Dispatchers.IO) {
-        val releases = JSONArray(request(RELEASES_API))
-        val release = (0 until releases.length())
-            .map(releases::getJSONObject)
-            .firstOrNull {
-                !it.getBoolean("draft") &&
-                    (channel.acceptsPrereleases || !it.getBoolean("prerelease"))
-            } ?: error("No ${channel.label.lowercase()} release is available")
+        val release = if (channel.acceptsPrereleases) {
+            JSONArray(request("$RELEASES_API?per_page=20")).objects()
+                .firstOrNull { !it.getBoolean("draft") }
+                ?: error("No pre-release or stable release is available")
+        } else {
+            findLatestStable()
+        }
 
         val assets = release.getJSONArray("assets")
         val metadataAsset = assets.objects()
@@ -63,32 +68,39 @@ class GitHubUpdateRepository {
         )
     }
 
+    private fun findLatestStable(): JSONObject = try {
+        JSONObject(request("$RELEASES_API/latest"))
+    } catch (error: UpdateHttpException) {
+        if (error.statusCode != 404) throw error
+        throw IllegalStateException("No stable release is available", error)
+    }
+
     private fun selectApk(assets: JSONArray, tag: String): JSONObject {
         val apks = assets.objects().filter { it.getString("name").endsWith(".apk") }
         val selectedName = selectUpdateApkName(
             assetNames = apks.map { it.getString("name") },
             tag = tag,
-            supportedAbis = Build.SUPPORTED_ABIS.toList()
+            supportedAbis = supportedAbis
         ) ?: error("No compatible APK is available for this device")
         return apks.first { it.getString("name") == selectedName }
     }
 
-    private fun request(url: String): String {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        return try {
-            connection.connectTimeout = 15_000
-            connection.readTimeout = 15_000
-            connection.setRequestProperty("Accept", "application/vnd.github+json")
-            connection.setRequestProperty("User-Agent", "akiHz-Android")
-            if (connection.responseCode !in 200..299) {
-                throw UpdateHttpException(connection.responseCode)
-            }
-            connection.inputStream.bufferedReader().use { it.readText() }
-        } finally {
-            connection.disconnect()
-        }
-    }
-
     private fun JSONArray.objects(): List<JSONObject> =
         (0 until length()).map(::getJSONObject)
+}
+
+private fun requestReleaseData(url: String): String {
+    val connection = URL(url).openConnection() as HttpURLConnection
+    return try {
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 15_000
+        connection.setRequestProperty("Accept", "application/vnd.github+json")
+        connection.setRequestProperty("User-Agent", "akiHz-Android")
+        if (connection.responseCode !in 200..299) {
+            throw UpdateHttpException(connection.responseCode)
+        }
+        connection.inputStream.bufferedReader().use { it.readText() }
+    } finally {
+        connection.disconnect()
+    }
 }
