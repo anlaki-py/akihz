@@ -163,6 +163,8 @@ fun AboutScreen(
                 )
             }
 
+            DiagnosticsSection()
+
             val linkBadgeContainer = MaterialTheme.colorScheme.tertiaryContainer
             val linkBadgeContent = MaterialTheme.colorScheme.onTertiaryContainer
             PreferenceGroup {

@@ -25,8 +25,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.width
+import akihz.anlaki.dev.presentation.AboutScreen
 import akihz.anlaki.dev.presentation.BackgroundSection
-import akihz.anlaki.dev.presentation.DiagnosticsSection
 import akihz.anlaki.dev.presentation.components.AppTab
 import akihz.anlaki.dev.presentation.components.AppTabs
 import akihz.anlaki.dev.presentation.theme.AnlakiTheme
@@ -243,18 +243,20 @@ class AppNavigationDisplayTest {
     }
 
     @Test
-    fun diagnosticsSectionExpandsAndCollapsesDebugInfo() {
+    fun aboutPageExpandsAndCollapsesDebugInfo() {
         compose.setContent {
             AnlakiTheme(dynamicColor = false) {
-                DiagnosticsSection()
+                AboutScreen(onBack = {})
             }
         }
-        compose.onNodeWithText("Show debug info").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Read keys:").assertDoesNotExist()
+        compose.onNodeWithText("Show debug info").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithText("Hide debug info").assertIsDisplayed()
-        compose.onNodeWithText("Read keys:").assertIsDisplayed()
-        compose.onNodeWithText("Hide debug info").performClick()
+        compose.onNodeWithText("Read keys:").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Hide debug info").performScrollTo().performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Show debug info").assertIsDisplayed()
+        compose.onNodeWithText("Read keys:").assertDoesNotExist()
     }
 
     private fun backEvent(progress: Float) = BackEventCompat(

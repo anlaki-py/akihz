@@ -64,7 +64,6 @@ fun SettingsScreen(
         )
         UpdatesSection(autoCheckRequest = autoCheckRequest)
         AboutSection(onOpenAbout = onOpenAbout)
-        DiagnosticsSection()
         if (debugOptionsUnlocked) {
             PreferenceGroup(heading = "Developer") {
                 PreferenceTemplate(

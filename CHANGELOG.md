@@ -15,6 +15,7 @@ Versions before `0.0.31` are reconstructed from the Git history.
 
 - Ask for notification permission only when enabling Keep alive notification, FPS Monitor, or automatic update checks instead of on first launch.
 - Disable Keep alive notification by default on fresh installs.
+- Move Show debug info to the About page.
 
 ### Fixed
 
