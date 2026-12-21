@@ -72,9 +72,13 @@ class MainActivity : ComponentActivity() {
     private val openFpsMonitorRequest = MutableStateFlow(0)
     private var pendingDebugPage: String? = null
 
+    private var onKeepAliveNotificationPermissionResult: ((Boolean) -> Unit)? = null
+
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            PreferencesHelper.notificationPermissionRequested = true
+            val callback = onKeepAliveNotificationPermissionResult
+            onKeepAliveNotificationPermissionResult = null
+            callback?.invoke(granted)
         }
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
@@ -118,7 +122,6 @@ class MainActivity : ComponentActivity() {
         if (hasAcceptedWelcomeNotice && PreferencesHelper.keepAliveEnabled) {
             KeepAliveService.start(this)
         }
-        requestNotificationPermissionIfNeeded()
         // A recreated activity replays the launch intent; do not jump to a tile page again.
         handleUpdateIntent(intent, allowTilePreferences = savedInstanceState == null)
 
@@ -219,17 +222,32 @@ class MainActivity : ComponentActivity() {
                     keepAliveEnabled = keepAliveEnabled,
                     onKeepAliveEnabledChanged = { enabled ->
                         if (enabled) {
-                            PreferencesHelper.keepAliveEnabled = true
-                            if (KeepAliveService.start(this@MainActivity)) {
-                                keepAliveEnabled = true
+                            fun startKeepAlive() {
+                                PreferencesHelper.keepAliveEnabled = true
+                                if (KeepAliveService.start(this@MainActivity)) {
+                                    keepAliveEnabled = true
+                                } else {
+                                    PreferencesHelper.keepAliveEnabled = false
+                                    keepAliveEnabled = false
+                                    showDialog(
+                                        "Background service blocked",
+                                        "Android did not allow akiHz to keep its background service running. " +
+                                            "The tile still works, but it may start slower."
+                                    )
+                                }
+                            }
+                            if (hasNotificationPermission()) {
+                                startKeepAlive()
                             } else {
-                                PreferencesHelper.keepAliveEnabled = false
-                                keepAliveEnabled = false
-                                showDialog(
-                                    "Background service blocked",
-                                    "Android did not allow akiHz to keep its background service running. " +
-                                        "The tile still works, but it may start slower."
-                                )
+                                onKeepAliveNotificationPermissionResult = { granted ->
+                                    if (granted) {
+                                        startKeepAlive()
+                                    } else {
+                                        PreferencesHelper.keepAliveEnabled = false
+                                        keepAliveEnabled = false
+                                    }
+                                }
+                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             }
                         } else {
                             keepAliveEnabled = false
@@ -471,18 +489,10 @@ class MainActivity : ComponentActivity() {
             ?.let { ComponentName.unflattenFromString(it) }
     }
 
-    private fun requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        if (PreferencesHelper.notificationPermissionRequested) return
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+    private fun hasNotificationPermission(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
-        ) {
-            PreferencesHelper.notificationPermissionRequested = true
-            return
-        }
-        // Only request once on first install; mark as requested before launching to avoid loops.
-        PreferencesHelper.notificationPermissionRequested = true
-        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     private fun showDialog(title: String, message: String, cancelable: Boolean = true) {

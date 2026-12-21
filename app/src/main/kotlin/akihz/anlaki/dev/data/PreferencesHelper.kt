@@ -63,7 +63,6 @@ object PreferencesHelper {
     private const val KEY_FPS_SELECTED_LAYER = "fps_selected_layer"
     private const val KEY_FPS_DEBUG_LOGGING = "fps_debug_logging"
     private const val KEY_FPS_DEBUG_LOG = "fps_debug_log"
-    private const val KEY_NOTIFICATION_PERMISSION_REQUESTED = "notification_permission_requested"
 
     private lateinit var prefs: SharedPreferences
     private val _lastRateFlow = MutableStateFlow(60f)
@@ -245,9 +244,9 @@ object PreferencesHelper {
         get() = prefs.getBoolean(KEY_WELCOME_NOTICE_ACCEPTED, false)
         set(value) = prefs.edit { putBoolean(KEY_WELCOME_NOTICE_ACCEPTED, value) }
 
-    /** Whether the foreground keep-alive notification/service is enabled. Enabled by default. */
+    /** Whether the foreground keep-alive notification/service is enabled. Disabled by default. */
     var keepAliveEnabled: Boolean
-        get() = prefs.getBoolean(KEY_KEEP_ALIVE_ENABLED, true)
+        get() = prefs.getBoolean(KEY_KEEP_ALIVE_ENABLED, false)
         set(value) = prefs.edit { putBoolean(KEY_KEEP_ALIVE_ENABLED, value) }
 
     var fpsTargetPackage: String?
@@ -341,10 +340,6 @@ object PreferencesHelper {
     var fpsDebugLog: String
         get() = prefs.getString(KEY_FPS_DEBUG_LOG, "") ?: ""
         set(value) = prefs.edit { putString(KEY_FPS_DEBUG_LOG, value.takeLast(24000)) }
-
-    var notificationPermissionRequested: Boolean
-        get() = prefs.getBoolean(KEY_NOTIFICATION_PERMISSION_REQUESTED, false)
-        set(value) = prefs.edit { putBoolean(KEY_NOTIFICATION_PERMISSION_REQUESTED, value) }
 
     /** Clears the saved FPS target package and label. */
     fun clearFpsTarget() {
